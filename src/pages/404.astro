@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/paths.ts';
+import { site } from '../site.ts';
+---
+
+<Base title={`Page not found | ${site.name}`} description="This page doesn't exist.">
+  <section class="wrap">
+    <h1>This page doesn't exist.</h1>
+    <p>The link may be old, or the address may have a typo.</p>
+    <a class="button" href={withBase(import.meta.env.BASE_URL, '/')}>Back to the home page</a>
+  </section>
+</Base>
+
+<style>
+  section {
+    padding-block: 5rem;
+  }
+  h1 {
+    font-size: clamp(2.25rem, 4.5vw, 3.625rem);
+  }
+  p {
+    margin-block: 1rem 2rem;
+    color: var(--muted);
+  }
+</style>

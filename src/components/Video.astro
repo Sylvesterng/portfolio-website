@@ -1,0 +1,39 @@
+---
+// A normal YouTube link that becomes a player when clicked, so nothing loads from YouTube before that.
+interface Props {
+  url: string;
+  title: string;
+}
+const { url, title } = Astro.props;
+const parsed = new URL(url);
+const id = parsed.searchParams.get('v') ?? parsed.pathname.split('/').filter(Boolean).pop();
+---
+
+<a class="button" href={url} data-video={id} data-title={`${title} demo video`}>Watch demo</a>
+
+<style is:global>
+  iframe.video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 12px;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('a[data-video]').forEach((link) =>
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      const frame = document.createElement('iframe');
+      frame.className = 'video';
+      frame.src = `https://www.youtube-nocookie.com/embed/${link.dataset.video}?autoplay=1`;
+      frame.title = link.dataset.title ?? 'Demo video';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      link.replaceWith(frame);
+      frame.focus();
+    }),
+  );
+</script>

@@ -1,0 +1,161 @@
+---
+import { laneAt } from '../lib/race.ts';
+import { site } from '../site.ts';
+import KeepHyphens from './KeepHyphens.astro';
+
+const { quote, beforeSeconds, afterSeconds, note, spoken } = site.proof;
+const lanes = [
+  { id: 'before', label: 'Before', seconds: beforeSeconds },
+  { id: 'after', label: 'After', seconds: afterSeconds },
+];
+
+// A fixed pattern of occupied rooms: 1 is occupied, 0 is empty.
+const rooms = [...'110111011011101011101101110101111011011110111011'].map((r) => r === '1');
+---
+
+<div data-race>
+  <h2><KeepHyphens text={quote} /></h2>
+  <p class="sr-only">{spoken}</p>
+  <div aria-hidden="true">
+    {
+      lanes.map((lane) => (
+        <div class="lane" data-lane={lane.id} data-seconds={lane.seconds} data-state="done">
+          <div class="label">
+            <span>{lane.label}</span>
+            <span class="time" data-time>
+              {laneAt(lane.seconds * 1000, lane.seconds).label}
+            </span>
+          </div>
+          <div class="rooms">
+            {rooms.map((occupied) => (
+              <i class:list={{ occupied }} />
+            ))}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+  <div class="foot">
+    <p>{note}</p>
+    <button type="button" data-replay data-needs-js>Replay</button>
+  </div>
+</div>
+
+<style>
+  h2 {
+    margin-bottom: 1rem;
+    font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .lane {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: center;
+    padding-block: 0.875rem;
+    border-top: 1px solid var(--hero-line);
+  }
+  .label span {
+    display: block;
+  }
+  .label .time {
+    font-size: 2.375rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .rooms {
+    display: grid;
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .rooms i {
+    aspect-ratio: 1;
+    border-radius: 3px;
+    background: #ffffff2e;
+  }
+  .rooms .occupied {
+    background: #fff;
+  }
+  [data-lane='after'] .occupied {
+    background: var(--pop);
+  }
+  [data-state='loading'] .rooms i {
+    background: #ffffff1f;
+  }
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.25rem;
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--hero-line);
+    font-size: 0.9375rem;
+  }
+  button {
+    min-height: 44px;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @media (max-width: 799px) {
+    .lane {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+      padding-block: 0.75rem;
+    }
+    .label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .label .time {
+      font-size: 1.875rem;
+    }
+    .rooms i:nth-child(n + 33) {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { laneAt } from '../lib/race.ts';
+
+  document.querySelectorAll<HTMLElement>('[data-race]').forEach((race) => {
+    const lanes = [...race.querySelectorAll<HTMLElement>('[data-lane]')];
+    let frame = 0;
+
+    function run() {
+      cancelAnimationFrame(frame);
+      const start = performance.now();
+      const draw = () => {
+        const elapsed = performance.now() - start;
+        let running = false;
+        for (const lane of lanes) {
+          const { label, done } = laneAt(elapsed, Number(lane.dataset.seconds));
+          lane.dataset.state = done ? 'done' : 'loading';
+          lane.querySelector('[data-time]')!.textContent = label;
+          running ||= !done;
+        }
+        if (running) frame = requestAnimationFrame(draw);
+      };
+      draw();
+    }
+
+    race.querySelector('[data-replay]')?.addEventListener('click', run);
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        run();
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(race);
+  });
+</script>

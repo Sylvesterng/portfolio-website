@@ -1,0 +1,23 @@
+---
+import { getEntry, render } from 'astro:content';
+import Story from '../../layouts/Story.astro';
+
+const work = await getEntry('work', 'softwell');
+if (!work) throw new Error('src/content/work/softwell.md is missing');
+const { title, summary, company, period, tools } = work.data;
+const { Content } = await render(work);
+---
+
+<Story
+  name="Softwell internship"
+  heading={title}
+  summary={summary}
+  facts={[
+    { label: 'Company', value: company },
+    { label: 'Role', value: 'Software Developer Intern' },
+    { label: 'When', value: period },
+    { label: 'Built with', value: tools.join(', ') },
+  ]}
+>
+  <Content />
+</Story>

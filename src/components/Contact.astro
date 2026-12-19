@@ -1,0 +1,176 @@
+---
+import { site } from '../site.ts';
+
+const { email, phone, phoneHref, linkedin, github, formAction } = site.contact;
+// Without JavaScript the form posts to FormSubmit's normal page instead of its data address.
+const plainAction = formAction.replace('/ajax/', '/');
+---
+
+<section id="contact" class="wrap section">
+  <div>
+    <h2>Get in touch</h2>
+    <ul>
+      <li>
+        <a href={`mailto:${email}`}>{email}</a>
+        <button type="button" data-copy={email} data-needs-js>Copy email</button>
+      </li>
+      <li><a href={phoneHref}>{phone}</a></li>
+      <li><a href={linkedin}>LinkedIn</a></li>
+      <li><a href={github}>GitHub</a></li>
+    </ul>
+  </div>
+
+  <form action={plainAction} method="POST" data-ajax={formAction} data-email={email}>
+    <input type="hidden" name="_captcha" value="false" />
+    <input class="trap" type="text" name="_honey" tabindex="-1" autocomplete="off" />
+    <label>
+      Your name
+      <input type="text" name="name" autocomplete="name" required />
+    </label>
+    <label>
+      Your email
+      <input type="email" name="email" autocomplete="email" required />
+    </label>
+    <label class="full">
+      Subject
+      <input type="text" name="_subject" placeholder="What's this about?" required />
+    </label>
+    <label class="full">
+      Message
+      <textarea name="message" rows="6" required></textarea>
+    </label>
+    <button class="button" type="submit">Send message</button>
+    <p class="full" role="status"></p>
+  </form>
+</section>
+
+<style>
+  section {
+    display: grid;
+    gap: 2rem;
+  }
+  ul {
+    margin-top: 1rem;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.25rem;
+  }
+  li a,
+  li button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+  }
+  li a {
+    overflow-wrap: anywhere;
+  }
+  li button {
+    padding: 0;
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  form {
+    display: grid;
+    gap: 1.125rem;
+  }
+  label {
+    display: grid;
+    gap: 0.375rem;
+    min-width: 0;
+    font-weight: 600;
+  }
+  input,
+  textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--muted);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    font-weight: 400;
+  }
+  textarea {
+    resize: vertical;
+  }
+  ::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  .trap {
+    display: none;
+  }
+  form button {
+    justify-self: start;
+  }
+  form button:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+  @media (min-width: 800px) {
+    section {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: 3.75rem;
+    }
+    form {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .full {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#contact form');
+  const button = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  const status = form?.querySelector<HTMLElement>('[role="status"]');
+
+  if (form && button && status) {
+    const label = button.textContent;
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (button.disabled) return;
+      button.disabled = true;
+      button.textContent = 'Sending';
+      status.textContent = '';
+      try {
+        const reply = await fetch(form.dataset.ajax!, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+          signal: AbortSignal.timeout(20_000),
+        });
+        const result = await reply.json();
+        // FormSubmit can answer 200 and still report a failure in the body.
+        if (!reply.ok || String(result.success) !== 'true') throw new Error('Not sent');
+        form.reset();
+        status.textContent = "Message sent. I'll get back to you soon.";
+      } catch {
+        status.textContent = `That didn't send. Your message is still here, or email me at ${form.dataset.email}.`;
+      } finally {
+        button.disabled = false;
+        button.textContent = label;
+      }
+    });
+  }
+
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy]');
+  copy?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(copy.dataset.copy!);
+      copy.textContent = 'Copied';
+    } catch {
+      copy.textContent = "Couldn't copy";
+    }
+    setTimeout(() => (copy.textContent = 'Copy email'), 2000);
+  });
+</script>

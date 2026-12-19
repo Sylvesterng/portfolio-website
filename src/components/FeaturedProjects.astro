@@ -1,0 +1,102 @@
+---
+import { withBase } from '../lib/paths.ts';
+import { demoLabel, type ProjectEntry } from '../lib/projects.ts';
+
+interface Props {
+  projects: ProjectEntry[];
+}
+const { projects } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<section id="projects" class="wrap section">
+  <h2>Featured projects</h2>
+  <div class="cards">
+    {
+      projects.map(({ id, data }) => (
+        <article>
+          <h3>{data.title}</h3>
+          <p class="summary">{data.summary}</p>
+          <p class="meta">
+            <span data-tools>{data.tools.join(', ')}</span>
+            {data.team === 'team' && <span>Team project</span>}
+          </p>
+          <div class="links">
+            <a href={withBase(base, `/projects/${id}/`)}>
+              View project<span class="sr-only">: {data.title}</span>
+            </a>
+            {data.demo && (
+              <a href={data.demo}>
+                {demoLabel(data.demo)}
+                <span class="sr-only">: {data.title}</span>
+              </a>
+            )}
+            {data.code && (
+              <a href={data.code}>
+                Read the code<span class="sr-only">: {data.title}</span>
+              </a>
+            )}
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .cards {
+    display: grid;
+    gap: 1.375rem;
+    margin-top: 2rem;
+  }
+  article {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: clamp(1.5rem, 3vw, 2rem);
+    border-radius: 16px;
+    background: var(--card);
+  }
+  h3 {
+    overflow-wrap: anywhere;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    color: var(--muted);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin-top: auto;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+  }
+  @media (min-width: 800px) {
+    .cards {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    }
+    article:first-child:nth-last-child(n + 3) {
+      grid-row: span 2;
+    }
+    article:first-child h3 {
+      font-size: 3.25rem;
+    }
+    article:first-child .summary {
+      max-width: 20ch;
+      font-size: 2rem;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    article:only-child {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

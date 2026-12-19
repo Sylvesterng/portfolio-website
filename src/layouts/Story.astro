@@ -1,0 +1,114 @@
+---
+// Shared layout for the Softwell story and every project page.
+import KeepHyphens from '../components/KeepHyphens.astro';
+import { withBase } from '../lib/paths.ts';
+import { site } from '../site.ts';
+import Base from './Base.astro';
+
+interface Props {
+  name: string;
+  heading: string;
+  summary: string;
+  facts: { label: string; value: string }[];
+}
+const { name, heading, summary, facts } = Astro.props;
+---
+
+<Base title={`${name} | ${site.name}`} description={summary}>
+  <header class="on-hero">
+    <div class="wrap intro">
+      <h1><KeepHyphens text={heading} /></h1>
+      <p>{summary}</p>
+    </div>
+  </header>
+  <div class="wrap body">
+    <dl>
+      {
+        facts.map(({ label, value }) => (
+          <div>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <div class="text">
+      <slot name="links" />
+      <slot />
+      <a class="back" href={withBase(import.meta.env.BASE_URL, '#projects')}>See all projects</a>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .intro {
+    padding-block: 1.5rem 3rem;
+  }
+  h1 {
+    max-width: 18ch;
+    font-size: clamp(2.25rem, 4.5vw, 3.625rem);
+    overflow-wrap: anywhere;
+  }
+  .intro p {
+    max-width: 50ch;
+    margin-top: 1rem;
+    font-size: 1.25rem;
+  }
+  .body {
+    display: grid;
+    gap: 2.5rem;
+    padding-top: 3rem;
+  }
+  dl {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+  dt {
+    color: var(--muted);
+  }
+  dd {
+    font-weight: 600;
+  }
+  .text {
+    max-width: 65ch;
+    min-width: 0;
+  }
+  .text :global(h2) {
+    margin-block: 2.5rem 0.75rem;
+    font-size: 1.75rem;
+  }
+  .text > :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .text :global(h3) {
+    margin-block: 1.5rem 0.5rem;
+  }
+  .text :global(:is(p, ul, ol) + :is(p, ul, ol)) {
+    margin-top: 1rem;
+  }
+  .text :global(:is(ul, ol)) {
+    padding-left: 1.25rem;
+  }
+  .text :global(img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+  }
+  .text :global(li + li) {
+    margin-top: 0.5rem;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 2.5rem;
+    font-weight: 600;
+  }
+  @media (min-width: 800px) {
+    .body {
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 4rem;
+    }
+  }
+</style>

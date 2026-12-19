@@ -1,0 +1,9 @@
+---
+// Keeps hyphenated words such as "five-second" on one line, unless the word is wider than the screen.
+interface Props {
+  text: string;
+}
+const parts = Astro.props.text.split(/(\S+-\S+)/);
+---
+
+{parts.map((part, i) => (i % 2 ? <span style="display: inline-block; max-width: 100%">{part}</span> : part))}

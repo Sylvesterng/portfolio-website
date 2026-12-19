@@ -1,0 +1,110 @@
+---
+import { getCollection } from 'astro:content';
+import About from '../components/About.astro';
+import Contact from '../components/Contact.astro';
+import FeaturedProjects from '../components/FeaturedProjects.astro';
+import MoreProjects from '../components/MoreProjects.astro';
+import Race from '../components/Race.astro';
+import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/paths.ts';
+import { splitProjects } from '../lib/projects.ts';
+import { site } from '../site.ts';
+
+const base = import.meta.env.BASE_URL;
+const { featured, more } = splitProjects(await getCollection('projects'));
+---
+
+<Base title={`${site.name} | Full-stack developer`} description={site.intro}>
+  <section class="on-hero" data-opening>
+    <div class="wrap opening">
+      <div>
+        <h1>{site.name}</h1>
+        <p class="intro">{site.intro}</p>
+        {site.availability && <p class="availability">{site.availability}</p>}
+        <div class="actions">
+          <a class="button" href="#projects">See my projects</a>
+          <a class="resume" href={withBase(base, 'resume.pdf')}>Resume</a>
+        </div>
+      </div>
+      <Race />
+    </div>
+  </section>
+
+  <section class="wrap section story">
+    <h2>How the wait went away</h2>
+    <div>
+      <p>
+        The dashboard took five seconds to load more than 3,000 records. I split the results into
+        pages, loaded images only when they came into view, and moved filtering to the server.
+      </p>
+      <p>
+        I did this as a Software Developer Intern at Softwell from September to November 2025. I
+        also built a smart-meter integration that reads live usage and can disconnect service
+        remotely.
+      </p>
+      <a class="more-link" href={withBase(base, '/work/softwell/')}>Read the full story</a>
+    </div>
+  </section>
+
+  <FeaturedProjects projects={featured} />
+  {more.length > 0 && <MoreProjects projects={more} />}
+  <About />
+  <Contact />
+</Base>
+
+<style>
+  .opening {
+    display: grid;
+    gap: 1.75rem;
+    padding-block: 1rem 2.5rem;
+  }
+  h1 {
+    font-size: clamp(2.25rem, 4.5vw, 3.625rem);
+    line-height: 1.02;
+  }
+  .intro,
+  .availability {
+    max-width: 46ch;
+    margin-top: 1.125rem;
+  }
+  .availability {
+    font-weight: 600;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.375rem;
+    margin-top: 1.625rem;
+  }
+  .resume,
+  .more-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+  }
+  .story {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .story p {
+    max-width: 60ch;
+  }
+  .story p + p {
+    margin-top: 1rem;
+  }
+  .more-link {
+    margin-top: 0.75rem;
+  }
+  @media (min-width: 800px) {
+    .opening,
+    .story {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3.75rem;
+    }
+    .opening {
+      align-items: center;
+    }
+  }
+</style>

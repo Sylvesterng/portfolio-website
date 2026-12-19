@@ -1,0 +1,54 @@
+---
+import { getCollection, render } from 'astro:content';
+import Video from '../../components/Video.astro';
+import Story from '../../layouts/Story.astro';
+import { demoLabel } from '../../lib/projects.ts';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => data.featured);
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { title, summary, type, tools, team, role, demo, code } = project.data;
+const { Content } = await render(project);
+const isVideo = demo && demoLabel(demo) === 'Watch demo';
+
+const facts = [
+  { label: 'Type', value: type },
+  { label: 'Built with', value: tools.join(', ') },
+];
+if (team === 'team') facts.push({ label: 'Made as', value: 'Team project' });
+if (team === 'solo') facts.push({ label: 'Made as', value: 'Solo project' });
+if (role) facts.push({ label: 'My part', value: role });
+---
+
+<Story name={title} heading={title} summary={summary} facts={facts}>
+  {
+    (demo || code) && (
+      <div class="links" slot="links">
+        {demo && isVideo && <Video url={demo} title={title} />}
+        {demo && !isVideo && (
+          <a class="button" href={demo}>
+            {demoLabel(demo)}
+          </a>
+        )}
+        {code && (
+          <a class="button" href={code}>
+            Read the code
+          </a>
+        )}
+      </div>
+    )
+  }
+  <Content />
+</Story>
+
+<style>
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 2.5rem;
+  }
+</style>

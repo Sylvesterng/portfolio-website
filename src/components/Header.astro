@@ -1,0 +1,133 @@
+---
+import { withBase } from '../lib/paths.ts';
+import { site } from '../site.ts';
+
+const base = import.meta.env.BASE_URL;
+const links = [
+  { label: 'Projects', href: withBase(base, '#projects') },
+  { label: 'About', href: withBase(base, '#about') },
+  { label: 'Contact', href: withBase(base, '#contact') },
+  { label: 'Resume', href: withBase(base, 'resume.pdf') },
+];
+---
+
+<header class="on-hero">
+  <a class="button skip" href="#main">Skip to content</a>
+  <div class="wrap bar">
+    <a class="home" href={withBase(base, '/')}>{site.shortName}</a>
+
+    <nav class="wide" aria-label="Main">
+      {links.map((link) => <a href={link.href}>{link.label}</a>)}
+      <button type="button" data-theme-toggle data-needs-js>Dark mode</button>
+    </nav>
+
+    <details class="menu">
+      <summary>Menu</summary>
+      <nav class="panel on-hero" aria-label="Main">
+        {links.map((link) => <a href={link.href}>{link.label}</a>)}
+        <button type="button" data-theme-toggle data-needs-js>Dark mode</button>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<style>
+  .skip {
+    position: absolute;
+    z-index: 20;
+    left: 1rem;
+    top: -6rem;
+  }
+  .skip:focus {
+    top: 0.75rem;
+  }
+  .bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 0.75rem;
+    font-weight: 600;
+  }
+  .bar a,
+  .bar button,
+  summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    text-decoration: none;
+  }
+  .bar a:hover,
+  .bar button:hover,
+  summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .bar button {
+    padding: 0;
+  }
+  .home {
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+  .wide {
+    display: none;
+    gap: 1.75rem;
+  }
+  summary {
+    list-style: none;
+    justify-content: flex-end;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .panel {
+    position: absolute;
+    z-index: 10;
+    inset: 100% 0 auto;
+    display: grid;
+    padding: 0.5rem clamp(1.25rem, 3vw, 2rem) 1.25rem;
+    border-top: 1px solid var(--hero-line);
+    box-shadow: 0 12px 24px #0003;
+  }
+  @media (min-width: 760px) {
+    .wide {
+      display: flex;
+    }
+    .menu {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const toggles = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+  const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : system.matches);
+  const label = () =>
+    toggles.forEach((b) => (b.textContent = isDark() ? 'Light mode' : 'Dark mode'));
+
+  toggles.forEach((button) =>
+    button.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      label();
+      try {
+        localStorage.setItem('theme', next);
+      } catch {
+        // Storage is blocked: the choice still applies to this page.
+      }
+    }),
+  );
+  system.addEventListener('change', label);
+  label();
+
+  const menu = document.querySelector<HTMLDetailsElement>('header .menu');
+  menu?.querySelectorAll('a').forEach((link) =>
+    link.addEventListener('click', () => (menu.open = false)),
+  );
+</script>

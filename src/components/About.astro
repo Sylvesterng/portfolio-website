@@ -1,0 +1,81 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../photo.jpeg';
+import { site } from '../site.ts';
+
+const entries = [
+  { title: 'BSc (Hons) Computer Science', detail: 'Asia Pacific University (APU), 2026 to present' },
+  {
+    title: 'Diploma in ICT (Software Engineering)',
+    detail: 'Asia Pacific University (APU), 2023 to 2025, CGPA 3.87',
+  },
+  { title: 'Red Hat System Administration', detail: 'Red Hat Academy, April to July 2026' },
+  {
+    title: 'Accounting Clerk',
+    detail: 'Antah Juta Sdn. Bhd., April to July 2023. Data entry, accounts and commission payouts.',
+  },
+  {
+    title: 'Tools',
+    detail:
+      'Python, Java, JavaScript, PHP, Laravel, SQL, MySQL, R, HTML, CSS, Linux and Figma',
+  },
+  {
+    title: 'Languages',
+    detail: 'Chinese and Cantonese (native), English (fluent), Malay (proficient)',
+  },
+];
+---
+
+<section id="about" class="wrap section">
+  <Image src={photo} alt={site.name} width={260} height={260} densities={[1, 2]} />
+  <div>
+    <h2>Studying at APU, CGPA 4.0 so far</h2>
+    <dl>
+      {
+        entries.map(({ title, detail }) => (
+          <div>
+            <dt>{title}</dt>
+            <dd>{detail}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  section {
+    display: grid;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  img {
+    display: block;
+    width: 200px;
+    height: auto;
+    border-radius: 16px;
+  }
+  dl {
+    display: grid;
+    gap: 1.125rem 3rem;
+    margin-top: 1.75rem;
+  }
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    color: var(--muted);
+  }
+  @media (min-width: 800px) {
+    section {
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 3.5rem;
+    }
+    img {
+      width: 260px;
+    }
+    dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
